@@ -2,7 +2,10 @@
 
 Kaam Mitra is a hyperlocal marketplace that connects skilled daily-wage workers with nearby employers. Workers can discover opportunities, apply for jobs, and build trusted profiles, while employers can post work, review applications, and connect directly with local talent.
 
-## Product preview
+## Deploy
+See [Production setup](DEPLOY.md) for Docker, PostgreSQL, email, HTTPS and private storage. The homepage supports paginated job and worker search by trade and area.
+
+## Earlier interface
 
 | Home | Login |
 | --- | --- |
@@ -32,7 +35,7 @@ Kaam Mitra is a hyperlocal marketplace that connects skilled daily-wage workers 
 - **Database:** PostgreSQL with Drizzle ORM
 - **Authentication:** Passport.js, express-session, PostgreSQL session store
 - **Email:** Nodemailer
-- **Uploads:** Multer and Replit Object Storage
+- **Uploads:** Multer and private persistent disk
 - **UI:** Tailwind CSS, shadcn/ui, Radix UI
 
 ## Getting started
@@ -42,9 +45,9 @@ For the complete local setup, environment variables, database, and email configu
 ### Quick start
 
 ```bash
-npm install
-npm run db:push
-npm run dev
+npm ci
+node --env-file=.env node_modules/drizzle-kit/bin.cjs migrate
+node --env-file=.env --import tsx server/index.ts
 ```
 
 The development server runs on port `5000`.
@@ -56,7 +59,7 @@ npm run check       # TypeScript validation
 npm test            # Automated tests
 npm run build       # Production build
 npm run db:migrate  # Apply tracked migrations
-npm run db:seed     # Seed development data
+
 ```
 
 ## Application routes

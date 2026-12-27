@@ -1,9 +1,25 @@
+import { pool } from "./db";
+import { discovery } from "./discovery";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { seedDatabase } from "./seed";
 
 const app = express();
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  if (_req.path.startsWith("/api/")) res.set("Cache-Control", "no-store");
+  next();
+});
+app.get("/healthz", (_req,res) => res.json({ok:true}));
+app.get("/readyz", async (_req,res) => {
+  try {
+    await pool.query({text:'SELECT 1 FROM users, jobs, worker_profiles, auth_rate_limits, "session" LIMIT 0'});
+    res.json({ok:true});
+  } catch { res.status(503).json({ok:false}); }
+});
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -44,11 +60,13 @@ async function main() {
     await seedDatabase();
   }
 
+  discovery(app);
   const server = await registerRoutes(app);
+  app.use("/api", (_req,res) => res.status(404).json({message:"Unknown endpoint"}));
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+    const message = status >= 500 ? "Internal Server Error" : err.message;
 
     console.error(err);
     if (!res.headersSent) res.status(status).json({ message });

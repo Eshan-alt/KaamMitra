@@ -1,0 +1,16 @@
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!drizzle.config.ts
+!vite.config.ts
+!tailwind.config.ts
+!postcss.config.js
+!theme.json
+!client/
+!server/
+!shared/
+!migrations/
+**/.env*
+**/node_modules
+**/uploads

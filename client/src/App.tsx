@@ -70,7 +70,7 @@ function App() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <Router />
-            <Chatbot />
+            {import.meta.env.VITE_ENABLE_CHAT === "true" && <Chatbot />}
             <Toaster />
           </AuthProvider>
         </QueryClientProvider>

@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 
 // Initialize the OpenAI client with the API key
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const MODEL = "gpt-4o";
@@ -33,6 +33,7 @@ Keep responses friendly, clear, and concise. For complex issues beyond your scop
  */
 export async function getChatbotResponse(message: string): Promise<string> {
   try {
+    if (!openai) return "AI assistance is currently unavailable. Use the marketplace search to find local work or workers.";
     const response = await openai.chat.completions.create({
       model: MODEL,
       messages: [
@@ -68,6 +69,7 @@ ${workerProfile.preferredJobTypes ? `- Preferred Job Types: ${workerProfile.pref
 
 Suggest 3-4 types of jobs they could look for on our platform, with brief explanations of why these would be good matches based on their skill set and location. Format as a bulleted list.`;
 
+    if (!openai) return "AI assistance is currently unavailable. Use the marketplace search to find local work or workers.";
     const response = await openai.chat.completions.create({
       model: MODEL,
       messages: [
@@ -103,6 +105,7 @@ export async function getHiringTips(jobDetails: {
 
 Provide 4-5 practical tips for finding and selecting the right worker for this job on our platform. Format as a numbered list.`;
 
+    if (!openai) return "AI assistance is currently unavailable. Use the marketplace search to find local work or workers.";
     const response = await openai.chat.completions.create({
       model: MODEL,
       messages: [

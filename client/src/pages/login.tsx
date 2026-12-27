@@ -72,11 +72,11 @@ export default function Login() {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-grow flex items-center py-12">
+      <main className="flex-grow flex items-center py-12 bg-[#f4f4fc] dark:bg-slate-950">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center max-w-6xl mx-auto">
             {/* Left Side - Login Form */}
-            <Card className="w-full shadow-lg">
+            <Card className="w-full rounded-3xl border-0 shadow-xl sm:p-4">
               <CardHeader>
                 <CardTitle className="text-2xl font-bold text-center">
                   Welcome Back
@@ -135,38 +135,32 @@ export default function Login() {
             </Card>
             
             {/* Right Side - Hero */}
-            <div className="hidden lg:block p-6">
-              <h1 className="text-4xl font-bold mb-6 text-primary">
-                Welcome Back to Kaam Mitra
+            <div className="hidden lg:block p-9 rounded-3xl text-white bg-[#181941]">
+              <h1 className="text-4xl font-bold mb-6 text-amber-300">
+                Your work, in one place
               </h1>
               <div className="space-y-6">
                 <div className="flex items-start">
-                  <div className="text-green-500 mr-3">✓</div>
+                  <div className="text-amber-300 mr-3">✓</div>
                   <p className="text-lg">
                     Access your dashboard to manage your jobs and applications
                   </p>
                 </div>
                 <div className="flex items-start">
-                  <div className="text-green-500 mr-3">✓</div>
+                  <div className="text-amber-300 mr-3">✓</div>
                   <p className="text-lg">
                     Check your messages and notifications
                   </p>
                 </div>
                 <div className="flex items-start">
-                  <div className="text-green-500 mr-3">✓</div>
+                  <div className="text-amber-300 mr-3">✓</div>
                   <p className="text-lg">
                     View your profile and update your information
                   </p>
                 </div>
               </div>
               <div className="mt-8">
-                <img 
-                  src="https://images.unsplash.com/photo-1560179707-f14e90ef3623?q=80&w=600&h=400&auto=format&fit=crop" 
-                  alt="Worker and employer connection"
-                  className="rounded-lg shadow-md"
-                  width="600"
-                  height="400"
-                />
+                <img src="/tradesman.webp" alt="Local tradesman" className="rounded-2xl object-cover object-top w-full h-72" />
               </div>
             </div>
           </div>

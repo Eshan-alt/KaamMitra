@@ -36,7 +36,7 @@ import { registerSchema } from "@/hooks/use-auth";
 
 export default function Register() {
   const [location, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(location.split("?")[1] || "");
+  const searchParams = new URLSearchParams(window.location.search);
   const requestedUserType = searchParams.get("type");
   const [userType, setUserType] = useState<"worker" | "employer">(
     requestedUserType === "employer" ? "employer" : "worker"
@@ -113,11 +113,11 @@ export default function Register() {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-grow flex items-center py-12">
+      <main className="flex-grow flex items-center py-12 bg-[#f4f4fc] dark:bg-slate-950">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center max-w-6xl mx-auto">
             {/* Left Side - Register Form */}
-            <Card className="w-full shadow-lg">
+            <Card className="w-full rounded-3xl border-0 shadow-xl sm:p-4">
               <CardHeader>
                 <CardTitle className="text-2xl font-bold text-center">
                   Join Kaam Mitra
@@ -139,7 +139,7 @@ export default function Register() {
                     </Button>
                     <Button
                       variant={userType === "employer" ? "default" : "outline"}
-                      className={`rounded-r-md ${userType === "employer" ? "bg-[#FFA500]" : ""}`}
+                      className={`rounded-r-md ${userType === "employer" ? "bg-primary" : ""}`}
                       onClick={() => handleUserTypeChange("employer")}
                       type="button"
                     >
@@ -183,7 +183,7 @@ export default function Register() {
                           <FormItem>
                             <FormLabel>WhatsApp Number</FormLabel>
                             <FormControl>
-                            <Input autoComplete="tel" placeholder="Your WhatsApp number" {...field} />
+                            <Input autoComplete="tel" placeholder="+91 followed by your number" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -255,7 +255,7 @@ export default function Register() {
                           <FormItem>
                             <FormLabel>Password</FormLabel>
                             <FormControl>
-                            <Input type="password" autoComplete="new-password" placeholder="Create a password" {...field} />
+                            <Input type="password" autoComplete="new-password" placeholder="At least 12 characters" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -290,7 +290,7 @@ export default function Register() {
                     
                     <Button
                       type="submit"
-                      className={userType === "worker" ? "w-full bg-primary" : "w-full bg-[#FFA500]"}
+                      className={userType === "worker" ? "w-full bg-primary" : "w-full bg-primary"}
                       disabled={registerMutation.isPending}
                     >
                       {registerMutation.isPending ? "Creating Account..." : `Register as ${userType === "worker" ? "Worker" : "Employer"}`}
@@ -312,8 +312,8 @@ export default function Register() {
             </Card>
             
             {/* Right Side - Hero */}
-            <div className="hidden lg:block p-6">
-              <h1 className="text-4xl font-bold mb-6 text-primary">
+            <div className="hidden lg:block p-9 rounded-3xl text-white bg-[#181941]">
+              <h1 className="text-4xl font-bold mb-6 text-amber-300">
                 {userType === "worker"
                   ? "Find Great Jobs Near You"
                   : "Hire Skilled Workers in Your Area"
@@ -321,16 +321,16 @@ export default function Register() {
               </h1>
               <div className="space-y-6">
                 <div className="flex items-start">
-                  <div className="text-green-500 mr-3">✓</div>
+                  <div className="text-amber-300 mr-3">✓</div>
                   <p className="text-lg">
                     {userType === "worker"
-                      ? "Get notified about job opportunities in your locality"
-                      : "Find verified workers with the skills you need"
+                      ? "Search for jobs by skill and area"
+                      : "Compare skills, availability and ratings"
                     }
                   </p>
                 </div>
                 <div className="flex items-start">
-                  <div className="text-green-500 mr-3">✓</div>
+                  <div className="text-amber-300 mr-3">✓</div>
                   <p className="text-lg">
                     {userType === "worker"
                       ? "Build your reputation with ratings from employers"
@@ -339,7 +339,7 @@ export default function Register() {
                   </p>
                 </div>
                 <div className="flex items-start">
-                  <div className="text-green-500 mr-3">✓</div>
+                  <div className="text-amber-300 mr-3">✓</div>
                   <p className="text-lg">
                     {userType === "worker"
                       ? "Connect directly with employers through WhatsApp"
@@ -349,16 +349,7 @@ export default function Register() {
                 </div>
               </div>
               <div className="mt-8">
-                <img 
-                  src={userType === "worker" 
-                    ? "https://images.unsplash.com/photo-1541802645635-11f2286a7482?q=80&w=600&h=400&auto=format&fit=crop"
-                    : "https://images.unsplash.com/photo-1560179707-f14e90ef3623?q=80&w=600&h=400&auto=format&fit=crop"
-                  } 
-                  alt={userType === "worker" ? "Worker finding jobs" : "Employer hiring workers"}
-                  className="rounded-lg shadow-md"
-                  width="600"
-                  height="400"
-                />
+                <img src="/tradesman.webp" alt="Local tradesman" className="rounded-2xl object-cover object-top w-full h-72" />
               </div>
             </div>
           </div>

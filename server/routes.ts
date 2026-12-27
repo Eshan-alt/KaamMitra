@@ -31,7 +31,7 @@ import { users } from "@shared/schema";
 import { getChatbotResponse, getJobRecommendations, getHiringTips } from "./services/openai-service";
 
 // Configure multer storage
-const UPLOAD_DIR = path.join(process.cwd(), "uploads", "verification");
+const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || "uploads", "verification");
 const ALLOWED_DOCUMENT_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const storage_config = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -97,6 +97,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(history);
   });
 
+  function publicProfile(user: typeof users.$inferSelect, contact = false) {
+    return { id: user.id, fullName: user.fullName, userType: user.userType,
+      isVerified: user.isVerified, createdAt: user.createdAt,
+      location: user.locationVisible ? user.location : "Location hidden",
+      ...(contact ? { phone: user.phone } : {}) };
+  }
+
   // GET workers
   app.get("/api/workers", async (req, res) => {
     try {
@@ -120,7 +127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           workers = workerRecords.filter((worker): worker is NonNullable<typeof worker> => worker !== null);
         }
       }
-      res.json(workers);
+      res.json(workers.map(w => ({...w, user: publicProfile(w.user)})));
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch workers" });
     }
@@ -144,7 +151,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const profile = await storage.getWorkerProfile(userId);
       const ratings = await storage.getRatingsByWorker(userId);
       
-      res.json({ user, profile, ratings });
+      res.json({ user: publicProfile(user, req.isAuthenticated()), profile, ratings });
     } catch (error) {
       console.error("Error fetching worker:", error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -172,7 +179,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       filters.isActive = req.query.isActive !== "false";
       
       const jobs = await storage.getJobs(filters);
-      res.json(jobs);
+      res.json(jobs.map(j => ({...j, employer: publicProfile(j.employer)})));
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch jobs" });
     }
@@ -189,10 +196,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Job not found" });
       }
       
-      // Get applications for this job
-      const applications = await storage.getApplicationsByJob(jobId);
-      
-      res.json({ job, applications });
+      const viewer = req.user;
+      const applications = viewer ? (await storage.getApplicationsByJob(jobId))
+        .filter(a => viewer.id === job.employerId || viewer.id === a.workerId)
+        .map(a => ({...a, worker: publicProfile(a.worker)})) : [];
+      res.json({ job: {...job, employer: publicProfile(job.employer, !!viewer)}, applications });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch job" });
     }
@@ -297,7 +305,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Job not found" });
       }
       
-      if (!job.isActive) {
+      if (!job.isActive || (job.expiresAt && job.expiresAt <= new Date())) {
         return res.status(400).json({ message: "This job is no longer active" });
       }
       
@@ -516,7 +524,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST submit verification
-  app.post("/api/verification/submit", upload.single('document'), async (req, res) => {
+  app.post("/api/verification/submit", (req,res,next) => {
+    if (requireUser(req,res)) next();
+  }, upload.single('document'), async (req, res) => {
     try {
       if (!req.isAuthenticated()) {
         return res.status(401).json({ message: "Not authenticated" });
@@ -543,6 +553,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check if age is at least 18
       if (age < 18) {
+        await removeUpload(req.file);
         return res.status(400).json({ message: "You must be at least 18 years old" });
       }
       
@@ -558,6 +569,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       
       if (!updatedUser) {
+        await removeUpload(req.file);
         return res.status(404).json({ message: "User not found" });
       }
       

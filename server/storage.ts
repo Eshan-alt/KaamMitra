@@ -528,7 +528,7 @@ export class DatabaseStorage implements IStorage {
       const result = await db.execute(sql`
         SELECT 
           id, username, password, full_name as "fullName",
-          phone, email, user_type as "userType", location,
+          phone, email, user_type as "userType", location, location_visible as "locationVisible",
           created_at as "createdAt", 
           date_of_birth as "dateOfBirth",
           age, is_verified as "isVerified",
@@ -557,7 +557,7 @@ export class DatabaseStorage implements IStorage {
       const result = await db.execute(sql`
         SELECT 
           id, username, password, full_name as "fullName",
-          phone, email, user_type as "userType", location,
+          phone, email, user_type as "userType", location, location_visible as "locationVisible",
           created_at as "createdAt", 
           date_of_birth as "dateOfBirth",
           age, is_verified as "isVerified",
@@ -596,7 +596,7 @@ export class DatabaseStorage implements IStorage {
           phone: users.phone,
           email: users.email,
           userType: users.userType,
-          location: users.location,
+          location: users.location, locationVisible: users.locationVisible, isVerified: users.isVerified,
           createdAt: users.createdAt
         })
         .from(users)
@@ -611,7 +611,7 @@ export class DatabaseStorage implements IStorage {
         phone: users.phone,
         email: users.email,
         userType: users.userType,
-        location: users.location,
+        location: users.location, locationVisible: users.locationVisible, isVerified: users.isVerified,
         createdAt: users.createdAt
       })
       .from(users) as unknown as User[];
@@ -627,7 +627,7 @@ export class DatabaseStorage implements IStorage {
       const result = await db.execute(sql`
         INSERT INTO users (
           username, password, full_name, phone, email, user_type, 
-          location, verification_status
+          location, location_visible, verification_status
         ) VALUES (
           ${user.username}, 
           ${user.password}, 
@@ -635,11 +635,11 @@ export class DatabaseStorage implements IStorage {
           ${user.phone}, 
           ${user.email || null}, 
           ${user.userType}, 
-          ${user.location}, 
+          ${user.location}, ${user.locationVisible ?? true}, 
           'not_submitted'
         ) RETURNING 
           id, username, password, full_name as "fullName", 
-          phone, email, user_type as "userType", location, 
+          phone, email, user_type as "userType", location, location_visible as "locationVisible", 
           created_at as "createdAt", date_of_birth as "dateOfBirth",
           age, is_verified as "isVerified",
           verification_status as "verificationStatus",

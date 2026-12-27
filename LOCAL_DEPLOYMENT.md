@@ -6,7 +6,7 @@ This guide will walk you through the steps to set up and run the KaamMitra appli
 
 Before you begin, make sure you have the following installed:
 
-1. **Node.js and npm**: Version 16.x or higher
+1. **Node.js and npm**: Use Node 24
    - Download from [nodejs.org](https://nodejs.org/)
    - Verify with `node -v` and `npm -v`
 
@@ -21,14 +21,14 @@ Before you begin, make sure you have the following installed:
 ## Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/KaamMitra.git
+git clone https://github.com/Eshan-alt/KaamMitra.git
 cd KaamMitra
 ```
 
 ## Step 2: Install Dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ## Step 3: Set Up Environment Variables
@@ -48,10 +48,10 @@ npm install
    EMAIL_PASSWORD=your_app_password
    
    # Session secret (required - can be any random string)
-   SESSION_SECRET=your_random_secret_key
+   SESSION_SECRET=replace_with_at_least_32_random_characters
    
-   # Server port (optional - defaults to 3000)
-   PORT=3000
+   # Server port (optional - defaults to 5000)
+   PORT=5000
    ```
 
    **Notes:**
@@ -71,7 +71,7 @@ npm install
 
 2. Run the database migrations:
    ```bash
-   npm run db:push
+   node --env-file=.env node_modules/drizzle-kit/bin.cjs migrate
    ```
 
 ### Option B: Neon Cloud (Recommended)
@@ -80,7 +80,7 @@ npm install
 2. Add your Neon connection string to the `.env` file
 3. Run the database migrations:
    ```bash
-   npm run db:push
+   node --env-file=.env node_modules/drizzle-kit/bin.cjs migrate
    ```
 
 ## Step 5: Create Upload Directory
@@ -94,10 +94,10 @@ mkdir -p uploads/verification
 ## Step 6: Start the Application
 
 ```bash
-node server/index.js
+node --env-file=.env --import tsx server/index.ts
 ```
 
-The application should now be running at http://localhost:3000 (or the port you specified in `.env`)
+The application should now be running at http://localhost:5000 (or the port you specified in `.env`)
 
 ## Troubleshooting
 
@@ -158,10 +158,10 @@ Windows users might encounter path-related issues:
 
 ## Accessing Different Parts of the Application
 
-1. **Authentication**: http://localhost:3000/auth
-2. **Worker Dashboard**: http://localhost:3000/worker/dashboard (after login as worker)
-3. **Employer Dashboard**: http://localhost:3000/employer/dashboard (after login as employer)
-4. **Job Listings**: http://localhost:3000/jobs
+1. **Authentication**: http://localhost:5000/auth
+2. **Worker Dashboard**: http://localhost:5000/worker-dashboard (after login as worker)
+3. **Employer Dashboard**: http://localhost:5000/employer-dashboard (after login as employer)
+4. **Job Listings**: http://localhost:5000/#available-jobs
 
 ## Development Workflow
 
@@ -175,7 +175,7 @@ For a production-like environment:
 
 ```bash
 npm run build
-NODE_ENV=production node server/index.js
+NODE_ENV=production node --env-file=.env dist/index.js
 ```
 
 This builds the client-side assets and runs the server in production mode.

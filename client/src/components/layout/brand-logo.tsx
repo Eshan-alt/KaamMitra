@@ -1,19 +1,8 @@
-import { Handshake, Sparkles } from "lucide-react";
+import { Handshake } from "lucide-react";
 
-interface BrandLogoProps {
-  inverse?: boolean;
-}
-
-export function BrandLogo({ inverse = false }: BrandLogoProps) {
-  return (
-    <div className="flex items-center gap-2" aria-label="Kaam Mitra">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-orange-400 shadow-md">
-        <Handshake className="h-5 w-5 text-white" strokeWidth={2.4} />
-        <Sparkles className="absolute right-0.5 top-0.5 h-3 w-3 text-yellow-200" strokeWidth={2.5} />
-      </div>
-      <span className={`text-xl font-extrabold tracking-tight ${inverse ? "text-white" : "text-primary"}`}>
-        Kaam <span className={inverse ? "text-fuchsia-300" : "text-fuchsia-600"}>Mitra</span>
-      </span>
-    </div>
-  );
+export function BrandLogo({ inverse = false }: { inverse?: boolean }) {
+  return <span className={`flex items-center gap-2 text-2xl font-extrabold tracking-tight ${inverse ? "text-white" : "text-[#181935]"}`}>
+    <Handshake size={32} strokeWidth={2.5} className={inverse ? "text-amber-300" : "text-[#483bd4]"} />
+    <span>Kaam<span className={inverse ? "text-amber-300" : "text-[#483bd4]"}>Mitra</span></span>
+  </span>;
 }
