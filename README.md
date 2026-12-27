@@ -2,6 +2,14 @@
 
 Kaam Mitra is a hyperlocal marketplace that connects skilled daily-wage workers with nearby employers. Workers can discover opportunities, apply for jobs, and build trusted profiles, while employers can post work, review applications, and connect directly with local talent.
 
+## Live website
+
+[Open KaamMitra](https://kaammitra.aakash-dubb-1615.chatgpt.site) · [Hosted source and build instructions](hosted/README.md)
+
+The public site runs the Cloudflare Worker and D1 edition in `hosted/`. This snapshot includes the database schema and the application bundle. Live records stay in D1. Changes pushed here do not automatically publish to ChatGPT Sites.
+
+The project at the repository root remains the separate Express and PostgreSQL edition.
+
 ## Deploy
 See [Production setup](DEPLOY.md) for Docker, PostgreSQL, email, HTTPS and private storage. The homepage supports paginated job and worker search by trade and area.
 

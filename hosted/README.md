@@ -1,0 +1,2 @@
+# KaamMitra hosted edition
+The web directory contains the React client adapted from Eshan-alt/KaamMitra. The hosted API runs as a Worker with D1 binding DB. Use Node 24. In web run npm ci and npx vite build. From the root run node scripts/assemble.mjs web/dist/public, node scripts/test.mjs and npm run build. Validation uses a disposable in-memory SQLite database. The hosted database starts empty. Keep migrations append-only. This edition does not collect ID documents, send email or process payments.
